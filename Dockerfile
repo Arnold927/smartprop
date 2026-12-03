@@ -13,6 +13,9 @@ COPY package.json package-lock.json ./
 # Copy client package files
 COPY client/package.json client/package-lock.json ./client/
 
+# The Construction add-on (ConstructWise engine) is installed from this tarball, so it must exist before npm ci
+COPY vendor/ ./vendor/
+
 # Install root deps
 RUN npm ci --ignore-scripts
 
@@ -33,6 +36,7 @@ WORKDIR /app
 
 # Install only production dependencies
 COPY package.json package-lock.json ./
+COPY vendor/ ./vendor/
 RUN npm ci --omit=dev --ignore-scripts
 
 # Copy server source and shared schema

@@ -24,7 +24,7 @@ import { checkCanAdd, getEntitlements, countsTowardUserLimit as seatRule, type L
  * assignment), not team seats, and a deactivated account no longer occupies one.
  * Exported so the platform admin's "users / limit" figure uses exactly the same rule.
  */
-export const NON_SEAT_ROLES = ["tenant", "contractor", "caretaker"];
+export const NON_SEAT_ROLES = ["tenant", "contractor", "caretaker", "construction_only"];
 export const countsTowardUserLimit = seatRule;
 
 /**

@@ -148,7 +148,7 @@ export async function getEntitlements(organizationId: number): Promise<Entitleme
 
 // Plan limits only count what an organisation's team is: tenants, contractors and caretakers are
 // portal logins that come in through their own flows (see middleware/billing.ts).
-const NON_SEAT_ROLES = ["tenant", "contractor", "caretaker"];
+const NON_SEAT_ROLES = ["tenant", "contractor", "caretaker", "construction_only"];
 export const countsTowardUserLimit = and(
   notInArray(users.role, NON_SEAT_ROLES),
   sql`${users.isActive} IS DISTINCT FROM false`,

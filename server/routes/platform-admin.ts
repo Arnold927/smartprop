@@ -31,6 +31,7 @@ import { countsTowardUserLimit } from "../middleware/billing";
 import { z } from "zod";
 import { getPlan, listPlans, resolveLimits, syncOrgLimitColumns, getEntitlements } from "../services/plans";
 import subscriptionsRouter from "./platform-subscriptions";
+import { platformConstructionRouter } from "../construction/routes";
 import { rentReceivedByOrg } from "../services/rent-ledger";
 import { issueInvite, deliverInvite, InviteConflictError } from "../utils/invites";
 
@@ -45,6 +46,7 @@ function requirePlatformAdmin(req: any, res: any, next: any) {
 }
 router.use(requirePlatformAdmin);
 router.use(subscriptionsRouter);
+router.use("/construction", platformConstructionRouter);
 
 /** First day of the current calendar month, as a YYYY-MM-DD string. */
 /** Returns the [start, end) bounds for a given month, defaulting to the

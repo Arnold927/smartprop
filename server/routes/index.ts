@@ -124,6 +124,7 @@ import ratingsRouter           from "./ratings";
 import rolesRouter from "./roles";
 import journalEntriesRouter     from "./journal-entries";
 import etimsRouter               from "./etims";
+import { registerConstruction } from "../construction";
 
 // ─── mount() helper ───────────────────────────────────────────────────────────
 //
@@ -337,6 +338,9 @@ export function registerModularRoutes(app: Express) {
   mount(app, "/api/payment-config",                    paymentConfigRouter);
   mount(app, "/api/external-landlords",                externalLandlordsRouter);
   mount(app, "/api/platform",                          platformAdminRouter);
+
+  // Construction add-on (ConstructWise engine): /api/construction, /api/construction-access, /api/construction-invite
+  registerConstruction(app);
 
   // Guard station (guards + staff + managers)
   mount(app, "/api/guard",                             guardFeaturesRouter);

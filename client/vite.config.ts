@@ -75,6 +75,11 @@ export default defineConfig({
             return "vendor-forms";
           }
 
+          // The Construction add-on (engine package + its screens): one chunk, downloaded only when /construction is opened.
+          if (id.includes("node_modules/@constructwise/") || id.includes("pages/construction/")) {
+            return "page-construction";
+          }
+
           if (id.includes("node_modules/")) {
             return "vendor-misc";
           }

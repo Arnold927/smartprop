@@ -13,6 +13,7 @@
  *   payment:confirmed     — rent payment marked paid / completed
  *   payment:overdue       — payment became overdue
  *   message:new           — a new in-app message was received
+ *   construction:changed  — something on a Construction screen changed ({ channel }); the screen re-reads
  *   broadcast             — org-wide admin announcement
  *   ping                  — keepalive (server → client every 30 s)
  *
@@ -36,6 +37,7 @@ export type WsEventType =
   | "whatsapp:inbound"
   | "whatsapp:status"
   | "whatsapp:read"
+  | "construction:changed"
   | "broadcast"
   | "ping"
   | "error";

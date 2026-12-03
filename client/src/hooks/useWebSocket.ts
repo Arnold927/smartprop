@@ -23,6 +23,7 @@ export type WsEventType =
   | "message:new"
   | "whatsapp:inbound"
   | "whatsapp:status"
+  | "construction:changed"
   | "broadcast"
   | "ping"
   | "error";
@@ -170,6 +171,27 @@ export function useWebSocket() {
   }, []);
 
   return { connected, lastEvent };
+}
+
+/**
+ * Subscribe to a server event outside React (the Construction screens use this for their live updates).
+ * `onConnected` runs each time the socket (re)connects, so the caller can re-read what it missed while offline.
+ * Returns an unsubscribe function. Does nothing when there is no sign-in token.
+ */
+export function subscribeWsEvent(type: WsEventType, handler: (payload: any) => void, onConnected?: () => void): () => void {
+  const token = localStorage.getItem("access_token");
+  if (!token) return () => {};
+  const sock = connect(token);
+  if (!listeners.has(type)) listeners.set(type, new Set());
+  listeners.get(type)!.add(handler);
+  const conn = (up: unknown) => { if (up === true) onConnected?.(); };
+  const key = "__connected__" as WsEventType;
+  if (onConnected) {
+    if (!listeners.has(key)) listeners.set(key, new Set());
+    listeners.get(key)!.add(conn);
+    if (sock.readyState === WebSocket.OPEN) onConnected();
+  }
+  return () => { listeners.get(type)?.delete(handler); listeners.get(key)?.delete(conn); };
 }
 
 // ─── Scoped event hook ────────────────────────────────────────────────────────

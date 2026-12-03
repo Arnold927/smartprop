@@ -20,10 +20,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Users, Home, ChevronRight, CreditCard, Wallet, Plus, UserPlus, Link2, Layers } from "lucide-react";
+import { Building2, Users, Home, ChevronRight, CreditCard, Wallet, Plus, UserPlus, Link2, Layers, HardHat } from "lucide-react";
 import { AddOrganisationDialog, InviteOrgAdminDialog, LinkLandlordDialog } from "@/components/platform-org-dialogs";
 import { BulkPropertyDialog } from "@/components/bulk-property-dialog";
 import { OrgSubscriptionDialog } from "@/components/platform-subscription-dialogs";
+import { ConstructionSwitchDialog } from "@/components/platform-construction-dialog";
 
 interface OrgRow {
   id: number;
@@ -74,6 +75,7 @@ export default function PlatformOrganizationsPage() {
   const [linkOrg, setLinkOrg] = useState<{ id: number; name: string } | null>(null);
   const [bulkOrg, setBulkOrg] = useState<{ id: number; name: string } | null>(null);
   const [subOrg, setSubOrg] = useState<{ id: number; name: string } | null>(null);
+  const [constructionOrg, setConstructionOrg] = useState<{ id: number; name: string } | null>(null);
 
   const { data: orgs = [], isLoading, error } = useQuery<OrgRow[]>({
     queryKey: ["/api/platform/organizations", selectedMonth],
@@ -116,6 +118,7 @@ export default function PlatformOrganizationsPage() {
         organizationName={bulkOrg?.name}
         onCreated={(r) => { const id = bulkOrg?.id; setBulkOrg(null); if (id) navigate(`/properties/${r.property.id}?organizationId=${id}`); }}
       />
+      <ConstructionSwitchDialog org={constructionOrg} onOpenChange={(o) => { if (!o) setConstructionOrg(null); }} />
       <OrgSubscriptionDialog org={subOrg} onOpenChange={(o) => { if (!o) setSubOrg(null); }} />
       <InviteOrgAdminDialog org={inviteOrg} onOpenChange={(o) => { if (!o) setInviteOrg(null); }} />
 
@@ -226,6 +229,18 @@ export default function PlatformOrganizationsPage() {
                     }}
                   >
                     <Layers className="h-3.5 w-3.5" /> Subscription
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs gap-1.5"
+                    data-testid={`construction-${org.id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setConstructionOrg({ id: org.id, name: org.name });
+                    }}
+                  >
+                    <HardHat className="h-3.5 w-3.5" /> Construction
                   </Button>
                   <Button
                     variant="outline"

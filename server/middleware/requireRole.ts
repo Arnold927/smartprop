@@ -25,7 +25,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 
-export type AppRole = 'platform_admin' | 'admin' | 'manager' | 'landlord' | 'staff' | 'caretaker' | 'tenant' | 'guard' | 'contractor';
+export type AppRole = 'platform_admin' | 'admin' | 'manager' | 'landlord' | 'staff' | 'caretaker' | 'tenant' | 'guard' | 'contractor' | 'construction_only';
 
 const ADMIN_MANAGER:           AppRole[] = ['admin', 'manager'];
 const ADMIN_ONLY:              AppRole[] = ['admin'];
@@ -102,6 +102,9 @@ export const ROUTE_POLICY: Record<string, AppRole[]> = {
   '/api/construction-updates':       ADMIN_MANAGER,
   '/api/diaspora-certificates':      ADMIN_MANAGER,
   '/api/dashboard':                  ADMIN_MANAGER,
+  // Construction (ConstructWise engine). Who actually gets in is decided by the engine host: the organisation's switch and the
+  // person's own Construction role. 'construction_only' is the restricted login for outside clients and subcontractors: this is the ONLY prefix it can reach.
+  '/api/construction':               ['admin', 'manager', 'landlord', 'staff', 'construction_only'],
   '/api/timeline':                   CARETAKER_ALLOWED,   // handler scopes per role (landlord = owned properties, caretaker = assigned property)
   '/api/search':                     CARETAKER_ALLOWED,   // handler scopes results per role (landlord = owned properties, caretaker = assigned property)
   '/api/gate-pins':                  [...ADMIN_MANAGER, 'landlord'], // landlord scoped to their own properties internally — self-managing landlords need to create/disable their own guard PINs

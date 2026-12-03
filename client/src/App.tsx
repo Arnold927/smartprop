@@ -34,6 +34,7 @@ import { getHomeForRole }       from "@/lib/roleNav";
 
 // ── Always-eager shell & auth ─────────────────────────────────────────────────
 import Sidebar          from "@/components/layout/sidebar";
+import { BrandMark }    from "@/components/brand-logo";
 import MobileHeader     from "@/components/layout/mobile-header";
 import TopBar           from "@/components/layout/top-bar";
 import MobileBottomNav  from "@/components/layout/mobile-bottom";
@@ -148,6 +149,11 @@ const Documents          = lazy(() => import("@/pages/documents"));
 const OwnerStatements    = lazy(() => import("@/pages/owner-statements"));
 const Inspections        = lazy(() => import("@/pages/inspections"));
 const ProspectsPage      = lazy(() => import("@/pages/prospects"));
+
+// Construction add-on (ConstructWise engine) — its own chunk, loaded only when someone opens /construction
+const AcceptConstructionInvitePage = lazy(() => import("@/pages/auth/accept-construction-invite"));
+const ConstructionPage   = lazy(() => import("@/pages/construction"));
+const ConstructionSignOut = lazy(() => import("@/pages/construction").then((m) => ({ default: m.ConstructionSignOut })));
 
 // ── Page-load skeleton (shown during lazy chunk fetch) ────────────────────────
 // Keeps the shell (sidebar, header) visible while the page JS downloads.
@@ -301,6 +307,9 @@ function Router() {
 
   if (loc === "/gate" || loc.startsWith("/gate?")) return <GatePortal />;
 
+  // Construction invitation: whoever holds the link may open it, signed in or not.
+  if (loc.startsWith("/construction/accept/")) return <Suspense fallback={null}><AcceptConstructionInvitePage /></Suspense>;
+
   // Public stays marketplace + booking pages — checked here, before
   // authentication is considered at all, same reasoning as /gate above.
   // This MUST run before the isAuthenticated branch below: a genuine guest
@@ -375,6 +384,25 @@ function Router() {
   // so the browser's native scroll works (not a clipped inner container).
   if (loc === "/payprop-landing") {
     return <PayPropLanding />;
+  }
+
+  // An outside client or subcontractor: Construction is their whole SmartProp. No property-management menu, no sidebar.
+  if (user?.role === "construction_only") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b bg-card px-4 h-14">
+          <span className="flex items-center gap-2 font-semibold"><BrandMark size={28} /> SmartProp <span className="text-muted-foreground font-normal">· Construction</span></span>
+          <Suspense fallback={null}><ConstructionSignOut /></Suspense>
+        </header>
+        <main className="min-h-0">
+          <Switch>
+            <Route path="/construction/*?" component={() => <P><ConstructionPage /></P>} />
+            <Route path="/construction"        component={() => <P><ConstructionPage /></P>} />
+            <Route component={() => { navigate("/construction", { replace: true }); return null; }} />
+          </Switch>
+        </main>
+      </div>
+    );
   }
 
   return (
@@ -493,6 +521,10 @@ function Router() {
             <Route path="/organization-management"  component={() => <P><OrganizationManagement /></P>} />
             <Route path="/projects"                 component={() => <P><Projects /></P>} />
             <Route path="/documents"                component={() => <P><Documents /></P>} />
+
+            {/* Construction add-on */}
+            <Route path="/construction/*?"      component={() => <P><ConstructionPage /></P>} />
+            <Route path="/construction"             component={() => <P><ConstructionPage /></P>} />
 
             <Route component={NotFound} />
           </Switch>

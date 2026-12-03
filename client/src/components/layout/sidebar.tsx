@@ -19,6 +19,8 @@ import {
 import { getNavForRole, isNavHrefActive, type NavItem } from "@/lib/roleNav";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { HardHat } from "lucide-react";
+import { useConstructionAccess } from "@/construction/useConstructionAccess";
 
 function NavItemComponent({
   item, isCollapsed,
@@ -137,9 +139,17 @@ export default function Sidebar({ isOpen, onClose, isCollapsed: isCollapsedProp 
   });
   const isDiasporaBuyer = user?.role === "tenant" && Array.isArray(diasporaContracts) && diasporaContracts.length > 0;
 
+  // Construction is an add-on: its menu entry appears only for people who can actually open it.
+  const { data: construction } = useConstructionAccess(["admin", "manager", "landlord", "staff"].includes(user?.role ?? ""));
+  const showConstruction = !!construction?.enabled && construction.hasAccess;
+
   const navGroups = useMemo(
-    () => getNavForRole(user?.role, t, isDiasporaBuyer),
-    [user?.role, t, isDiasporaBuyer]
+    () => {
+      const groups = getNavForRole(user?.role, t, isDiasporaBuyer);
+      if (!showConstruction) return groups;
+      return [...groups, { label: "Construction", items: [{ name: "Construction", href: "/construction", icon: HardHat }] }];
+    },
+    [user?.role, t, isDiasporaBuyer, showConstruction]
   );
 
   // The footer block (connection status, theme toggle, contact support) sits

@@ -12,10 +12,10 @@ import {
   Shield, UserCog, Users2, Receipt, Building, FileText, Globe,
   ClipboardCheck, BookOpen, MessageCircle, MessageSquare, User,
   FolderOpen, CreditCard, Star, UserPlus, Droplets, Settings, Leaf,
-  Plane, Camera, CalendarDays, Layers,
+  Plane, Camera, CalendarDays, Layers, HardHat,
 } from "lucide-react";
 
-export type UserRole = "admin" | "manager" | "landlord" | "staff" | "caretaker" | "tenant" | "guard" | "contractor";
+export type UserRole = "admin" | "manager" | "landlord" | "staff" | "caretaker" | "tenant" | "guard" | "contractor" | "construction_only";
 
 export interface NavChild { name: string; href: string; }
 export interface NavItem {
@@ -394,6 +394,12 @@ const getContractorNav = (t: (k: string) => string): NavGroup[] => [
   },
 ];
 
+// ─── Construction-only (outside clients and subcontractors) ─────────────────────
+// A login that can open Construction and nothing else in SmartProp (the server enforces this too).
+const getConstructionOnlyNav = (_t: (k: string) => string): NavGroup[] => [
+  { label: "Construction", items: [{ name: "My projects", href: "/construction", icon: HardHat }] },
+];
+
 // ─── Lookup ───────────────────────────────────────────────────────────────────
 // ─── Platform admin — deliberately minimal, not scoped to any organisation ───
 const getPlatformAdminNav = (t: (k: string) => string): NavGroup[] => [
@@ -418,6 +424,7 @@ export function getNavForRole(role: string | undefined, t: (k: string) => string
     case "diaspora_buyer":  return getDiasporaBuyerNav(t);
     case "guard":           return getGuardNav(t);
     case "contractor":      return getContractorNav(t);
+    case "construction_only": return getConstructionOnlyNav(t);
     default:                return getManagerNav(t);
   }
 }
@@ -432,6 +439,7 @@ export function getHomeForRole(role?: string): string {
     case "caretaker":  return "/caretaker-portal";
     case "guard":      return "/guard-checkin";
     case "contractor": return "/contractor-portal";
+    case "construction_only": return "/construction";
     default:           return "/";
   }
 }
@@ -457,7 +465,7 @@ export const ROLE_ALLOWED_ROUTES: Record<string, string[]> = {
     "/organization-management", "/user-management", "/security", "/billing",
     "/payment-setup", "/external-landlords",
     "/landlord-portal", "/staff-portal", "/diaspora-portal",
-    "/guard-checkin", "/citizen-reporting", "/profile", "/not-found",
+    "/guard-checkin", "/citizen-reporting", "/profile", "/construction", "/not-found",
   ],
 
   landlord: [
@@ -469,7 +477,7 @@ export const ROLE_ALLOWED_ROUTES: Record<string, string[]> = {
     "/utility-bill-sender", "/payment-setup", "/tenant-subletting",
     "/compliance",
     "/messages", "/profile",
-    "/diaspora-portal",
+    "/diaspora-portal", "/construction",
     "/not-found",
   ],
 
@@ -479,7 +487,7 @@ export const ROLE_ALLOWED_ROUTES: Record<string, string[]> = {
     "/maintenance", "/maintenance-request", "/contractors", "/inspections",
     "/prospects",
     "/utility-management", "/utility-bill-sender",
-    "/messages", "/profile",
+    "/messages", "/profile", "/construction",
     "/not-found",
   ],
 
@@ -513,6 +521,9 @@ export const ROLE_ALLOWED_ROUTES: Record<string, string[]> = {
     "/messages", "/profile",
     "/not-found",
   ],
+
+  // Outside clients / subcontractors invited to a Construction project: Construction only.
+  construction_only: ["/construction", "/not-found"],
 };
 
 export function isRouteAllowed(role: string | undefined, pathname: string): boolean {
