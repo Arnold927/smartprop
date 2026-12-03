@@ -14,21 +14,34 @@
  *
  *   DATABASE_URL=postgresql://…/a_local_or_staging_db  SEED_BASE_URL=http://localhost:5055  npx tsx scripts/seed-construction-demo.ts
  *
- * SAFETY: refuses to run against anything but a local database unless SEED_ALLOW_REMOTE=1 is set, and always refuses a
- * Neon (production) address. Needs the dev tool `supertest` (npm i -D supertest) and the Construction migrations applied.
+ * SAFETY: refuses to run against anything but a local database unless SEED_ALLOW_REMOTE=1 is set. A Neon address is refused
+ * unless SEED_ALLOW_NEON=1 is also set, and then it prints which database it is about to fill and waits 10 seconds so you can
+ * stop it (Ctrl+C). Only ever point it at a Neon BRANCH made for the demo, never at your production database: it adds a demo
+ * company, about a dozen demo users, and four projects with their data.
+ * Needs the dev tool `supertest` (npm install --no-save supertest) and the Construction migrations applied.
  * Safe to re-run: if the demo company already exists it stops.
  */
 const url = process.env.DATABASE_URL ?? "";
 const local = /@(localhost|127\.0\.0\.1)(:|\/)/.test(url);
 if (!url) { console.error("Set DATABASE_URL to a local or staging database first."); process.exit(1); }
-if (/neon\.tech/.test(url)) { console.error("Refusing to seed a Neon database. Use a local or staging copy."); process.exit(1); }
-if (!local && process.env.SEED_ALLOW_REMOTE !== "1") { console.error("DATABASE_URL is not local. Set SEED_ALLOW_REMOTE=1 if you really mean to seed it."); process.exit(1); }
+const isNeon = /neon\.tech/.test(url);
+if (isNeon && process.env.SEED_ALLOW_NEON !== "1") {
+  console.error("Refusing to seed a Neon database.\nIf this is a Neon BRANCH you made just for the demo, run again with SEED_ALLOW_NEON=1. Never use your production database.");
+  process.exit(1);
+}
+if (!local && !isNeon && process.env.SEED_ALLOW_REMOTE !== "1") { console.error("DATABASE_URL is not local. Set SEED_ALLOW_REMOTE=1 if you really mean to seed it."); process.exit(1); }
 
 const PASSWORD = "Sitework1!";
 const DOMAIN = "mwamba-demo.example";
 const API = "/api/construction";
 
 async function main() {
+  if (isNeon) {
+    const u = new URL(url);
+    console.log(`\nAbout to add the Construction demo to the Neon database ${u.host}${u.pathname}`);
+    console.log("It must be a branch made for the demo, not production. Press Ctrl+C within 10 seconds to stop.\n");
+    await new Promise((r) => setTimeout(r, 10_000));
+  }
   process.env.QUIET_HTTP_LOG = "1";
   const { default: supertest } = await import("supertest");
   const bcrypt = (await import("bcrypt")).default;
