@@ -37,3 +37,12 @@ Verified on this tree: strict `npm ci` (root and client); client build; SmartPro
 none in construction files (2 are in the original Neon `server/db.ts`: pre-existing). Browser checks were headless Chrome only.
 Not verified: your real production data/config, live email/S3/M-Pesa, a Docker image build, real phones/Safari.
 Run the pilot on a staging copy before enabling it for a customer.
+
+## Migration runner note (fixed)
+
+`scripts/migrate.ts` used to skip any block of SQL that *started* with `--`. The first version of the three
+`constructwise_engine_000x.sql` files opened with a header comment and had no `--> statement-breakpoint` markers, so the runner
+executed nothing, yet recorded them as applied. The files now start with SQL (as drizzle generates them), and the runner only
+skips blocks that contain nothing but comments. After pulling this fix on a database where the old files were recorded, run
+`DELETE FROM schema_migrations WHERE filename LIKE 'constructwise_engine_%';` once, then `npx tsx scripts/migrate.ts`, then
+`npx tsx scripts/construction-doctor.ts <organizationId>` (expects 37 cw_* tables).

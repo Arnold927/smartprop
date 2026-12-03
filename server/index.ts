@@ -201,7 +201,7 @@ app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
-      if (status >= 500) log(`Error: ${message}`);
+      if (status >= 500) log(`Error: ${message}${err.cause?.message ? ` — cause: ${err.cause.message}` : ""}`);
       res.status(status).json({ message });
     });
 

@@ -153,10 +153,13 @@ async function runMigration(filepath: string, filename: string): Promise<void> {
     await client.query("BEGIN");
 
     // Drizzle migrations use --> statement-breakpoint as delimiter
+    // Skip a block only when it holds nothing but comments. (It used to skip any block that merely STARTED with "--", so a
+    // file that opened with a header comment and had no breakpoint markers ran no SQL at all yet was still recorded as applied.)
+    const hasSql = (block: string) => block.split("\n").some(l => l.trim() !== "" && !l.trim().startsWith("--"));
     const statements = sql
       .split(/--> statement-breakpoint/)
       .map(s => s.trim())
-      .filter(s => s.length > 0 && !s.startsWith("--"));
+      .filter(s => s.length > 0 && hasSql(s));
 
     for (const stmt of statements) {
       if (stmt.trim()) {
