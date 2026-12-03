@@ -265,3 +265,16 @@ describe("handing a finished building over to property management", () => {
     expect([403, 404]).toContain((await authedPost(app, `/api/construction/projects/${projectId}/handover`, B.adminToken, {})).status);
   });
 });
+
+describe("A database failure answers with an error instead of hanging the request", () => {
+  it("platform switch list returns 500 (not a hang) when the Construction tables are missing", async () => {
+    const { sql } = await import("drizzle-orm");
+    await db.execute(sql`ALTER TABLE cw_org_profiles RENAME TO cw_org_profiles_hidden`);
+    try {
+      const r = await authedGet(app, "/api/platform/construction/organizations", platformToken);
+      expect(r.status).toBe(500);
+    } finally {
+      await db.execute(sql`ALTER TABLE cw_org_profiles_hidden RENAME TO cw_org_profiles`);
+    }
+  }, 10000);
+});

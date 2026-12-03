@@ -126,3 +126,25 @@ platformConstructionRouter.put("/organizations/:id", async (req, res) => {
   ppl.forEach((p) => forgetMembership(p.userId));
   res.json({ id, enabled: state.enabled, switch: body.data.enabled });
 });
+
+/**
+ * Express 4 ignores the promise an async handler returns, so a rejected query (for example a table that does not exist yet)
+ * leaves the request hanging forever instead of answering with an error. Wrap every handler so a rejection goes to next(err).
+ */
+function hardenAsync(router: any): void {
+  for (const layer of router.stack ?? []) {
+    const targets = layer.route ? layer.route.stack : [layer];
+    for (const l of targets) {
+      const fn = l.handle;
+      if (typeof fn !== "function" || fn.length >= 4 || fn.__hardened || fn.stack) continue;
+      const wrapped: any = function (this: unknown, req: any, res: any, next: any) {
+        try { const out = fn.call(this, req, res, next); if (out && typeof out.then === "function") out.then(undefined, next); }
+        catch (e) { next(e); }
+      };
+      wrapped.__hardened = true;
+      l.handle = wrapped;
+    }
+  }
+}
+
+[accessRouter, inviteRouter, platformConstructionRouter].forEach(hardenAsync);
